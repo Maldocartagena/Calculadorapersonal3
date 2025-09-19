@@ -5,6 +5,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,7 +20,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.calculadorapersonal.logic.*
 
 @Composable
-fun Calculadora() {
+fun Calculadora(
+    onNavigateToHistorial: () -> Unit = {}
+) {
     var montoTexto by remember { mutableStateOf("") }
     var descripcion by remember { mutableStateOf("") }
     var saldoActual by remember { mutableStateOf(0.0) }
@@ -124,10 +128,84 @@ fun Calculadora() {
             ) { Text("LIMPIAR", fontWeight = FontWeight.Bold) }
         }
 
-        Text("Historial de Transacciones", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        // Sección del historial con botón para ver todo
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Transacciones Recientes", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+
+            if (HistorialTransacciones.lista.isNotEmpty()) {
+                TextButton(
+                    onClick = onNavigateToHistorial,
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF4285F4))
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.List,
+                        contentDescription = "Ver historial",
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Ver Todo (${HistorialTransacciones.lista.size})")
+                }
+            }
+        }
+
+        // Mostrar solo las últimas 3 transacciones
         LazyColumn(modifier = Modifier.fillMaxHeight()) {
-            items(HistorialTransacciones.lista) { trans ->
-                Item(trans)
+            val transaccionesRecientes = HistorialTransacciones.lista.takeLast(3).reversed()
+
+            if (transaccionesRecientes.isEmpty()) {
+                item {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "📝",
+                            fontSize = 48.sp,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                        Text(
+                            text = "No hay transacciones aún",
+                            fontSize = 16.sp,
+                            color = Color.Gray
+                        )
+                    }
+                }
+            } else {
+                items(transaccionesRecientes) { trans ->
+                    Item(trans)
+                }
+
+                // Si hay más transacciones, mostrar indicador
+                if (HistorialTransacciones.lista.size > 3) {
+                    item {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F0F0))
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "... y ${HistorialTransacciones.lista.size - 3} transacciones más",
+                                    color = Color.Gray,
+                                    fontSize = 14.sp
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
