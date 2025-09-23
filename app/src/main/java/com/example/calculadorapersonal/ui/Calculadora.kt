@@ -28,6 +28,7 @@ fun Calculadora(
     var saldoActual by remember { mutableStateOf(0.0) }
     var mensajeError by remember { mutableStateOf("") }
 
+// Función interna para agregar una transacción
     fun agregarTransaccion(tipo: TipoTransaccion) {
         val error = validarTransaccion(montoTexto, descripcion)
         if (error != null) {
@@ -35,9 +36,11 @@ fun Calculadora(
             return
         }
 
+
         val monto = montoTexto.toDouble()
         saldoActual = aplicarTransaccion(saldoActual, monto, tipo)
 
+// Crear una nueva transacción y agregarla al historial
         val nuevaTransaccion = Transaccion(monto, descripcion, tipo)
         HistorialTransacciones.agregar(nuevaTransaccion)
 
@@ -53,7 +56,7 @@ fun Calculadora(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("Calculadora de Gastos", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4285F4))
-
+    // Campo de texto para ingresar el monto
         OutlinedTextField(
             value = montoTexto,
             onValueChange = { montoTexto = it; mensajeError = "" },
@@ -63,7 +66,7 @@ fun Calculadora(
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
-
+        // Campo de texto para la descripción de la transacción
         OutlinedTextField(
             value = descripcion,
             onValueChange = { descripcion = it; mensajeError = "" },
@@ -76,7 +79,7 @@ fun Calculadora(
         if (mensajeError.isNotEmpty()) {
             Text(text = mensajeError, color = Color.Red, fontSize = 14.sp)
         }
-
+         // Tarjeta que muestra el saldo actual
         Card(
             modifier = Modifier.fillMaxWidth(),
             elevation = CardDefaults.cardElevation(6.dp),
@@ -95,7 +98,7 @@ fun Calculadora(
                 )
             }
         }
-
+        // Botones para Ingreso, Gasto y Limpiar
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)

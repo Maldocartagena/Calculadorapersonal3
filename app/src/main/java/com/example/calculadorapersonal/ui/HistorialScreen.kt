@@ -35,6 +35,7 @@ fun HistorialScreen(
                     fontWeight = FontWeight.Bold
                 )
             },
+             // Botón para volver atrás
             navigationIcon = {
                 IconButton(onClick = onNavigateBack) {
                     Icon(
@@ -43,8 +44,11 @@ fun HistorialScreen(
                     )
                 }
             },
+            
+            // Botón para limpiar historial si hay transacciones
             actions = {
                 if (HistorialTransacciones.lista.isNotEmpty()) {
+                    // Si no hay transacciones, se muestra estado vacío
                     IconButton(
                         onClick = { showDeleteDialog = true }
                     ) {
@@ -63,10 +67,9 @@ fun HistorialScreen(
                 actionIconContentColor = Color.White
             )
         )
-
         // Contenido principal
         if (HistorialTransacciones.lista.isEmpty()) {
-            // Estado vacío
+            // Contenido vacio: mostrar mensaje de que no hay transacciones
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -75,7 +78,7 @@ fun HistorialScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "📊",
+                    text = "",
                     fontSize = 64.sp,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
@@ -112,7 +115,7 @@ fun HistorialScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
-
+                    // Cálculo de ingresos, gastos y saldo
                     val totalIngresos = HistorialTransacciones.lista
                         .filter { it.tipo == TipoTransaccion.INGRESO }
                         .sumOf { it.monto }
@@ -123,6 +126,8 @@ fun HistorialScreen(
 
                     val saldoTotal = totalIngresos - totalGastos
 
+                    
+                    // Mostrar valores en columnas
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -173,7 +178,7 @@ fun HistorialScreen(
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                 }
-
+                 // Mostrar cada transacción
                 items(HistorialTransacciones.lista.reversed()) { transaccion ->
                     Item(transaccion)
                 }
@@ -192,6 +197,7 @@ fun HistorialScreen(
             title = { Text("Limpiar Historial") },
             text = { Text("¿Estás seguro de que quieres eliminar todo el historial? Esta acción no se puede deshacer.") },
             confirmButton = {
+                // Si confirma, se limpia la lista
                 TextButton(
                     onClick = {
                         HistorialTransacciones.limpiar()
@@ -201,6 +207,7 @@ fun HistorialScreen(
                     Text("Eliminar", color = Color(0xFFF44336))
                 }
             },
+            // Si cancela, se cierra el diálogo
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
                     Text("Cancelar")

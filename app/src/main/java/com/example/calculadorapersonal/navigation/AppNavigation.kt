@@ -8,12 +8,15 @@ import androidx.navigation.compose.rememberNavController
 import com.example.calculadorapersonal.ui.Calculadora
 import com.example.calculadorapersonal.ui.HistorialScreen
 
-@Composable
+// Composable maneja la navegacion entre pantallas
+
+@Composable 
 fun AppNavigation(navController: NavHostController = rememberNavController()) {
     NavHost(
         navController = navController,
         startDestination = "calculadora"
     ) {
+        // Pantalla de calculadora (interfaz inicial)
         composable("calculadora") {
             Calculadora(
                 onNavigateToHistorial = {
@@ -21,7 +24,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 }
             )
         }
-
+ // Pantalla de historial
         composable("historial") {
             HistorialScreen(
                 onNavigateBack = {
